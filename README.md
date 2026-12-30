@@ -1,62 +1,55 @@
-# SupportOps | AI-assisted service desk
+# SupportOps
 
-**Can a technician tell when the suggested queue is wrong?** A request to download a guide was marked high priority because the old router matched “down” inside “download”. This project turns that bug into a reproducible experiment in incident classification, knowledge retrieval and technician review.
+A service desk tool that suggests who should handle a ticket, how urgent it is and what to check first. A technician can review the reasoning and correct the suggestion.
 
-[Open the demo file](demo/SupportOps.html) · [Evaluation and limitations](docs/evaluation.md) · [Recording walkthrough](docs/demo.md) · [Guided lab](lessons/README.md)
+[Download the offline demo](https://github.com/haiderr2004/AI-Ticketing-System/raw/refs/heads/main/demo/SupportOps.html) · [Read a sample investigation](docs/cases.md) · [See the test results](docs/evaluation.md) · [Set up the API](docs/setup.md)
 
-## Try it in 60 seconds
+## One VPN issue or an office outage?
 
-Open the demo file above on GitHub, select **Download raw file**, then open the downloaded HTML in your browser. No account, package install or model key is required. The standalone review desk replays actual local routing outputs generated from 24 synthetic tickets. It does not contact a server.
+| What the user reports | Suggested priority | First check |
+|---|---|---|
+| “How do I connect to the VPN next week?” | Low | Confirm the device and setup instructions. |
+| “My tunnel disconnects every minute.” | Medium | Check whether the local connection also drops. |
+| “Everyone in the office lost VPN access.” | Critical | Confirm the scope and check for an existing incident. |
 
-1. Compare **False alarm** and **Outage**. The same system should distinguish an ordinary question from a shared failure.
-2. Select **Similar case**. Inspect the closest fictional case, its similarity and the versioned network runbook.
-3. Choose **Wrong queue**. “Across two teams” was mistaken for the Teams application. Change the category to email_calendar, explain the correction and save. Export the review log as JSON before refreshing.
-4. Open **Evaluation** to compare both versions. The reference labels are editable in the source dataset and do not train the classifier.
+All three go to the Infrastructure Team. The impact changes how quickly someone needs to respond.
 
-For a live prediction with your own fictional text, run this from the project root using Python 3.11 or newer.
+## Try it
+
+**In your browser** · Save [SupportOps.html](demo/SupportOps.html) using GitHub’s **Download raw file** button and open it locally. Select **Wrong queue**. The router read “across two teams” as a reference to Microsoft Teams. Check the original message, correct the category to `email_calendar` and export your review before refreshing. This is a replay of 24 synthetic tickets.
+
+**In a terminal** · Enter a new fictional ticket and see the live decision. This path uses Python 3.11+ with no extra packages, model key or network access.
 
 ```bash
+git clone https://github.com/haiderr2004/AI-Ticketing-System.git
+cd AI-Ticketing-System
 python3 demo/try_ticket.py
 ```
 
-Try “My tunnel disconnects every minute” and then “Everyone lost VPN access”. The first uses a nearest-neighbour classifier. The second uses explicit rules.
+Try “My tunnel disconnects every minute”. Look for the matching case, priority and guide `KB-NET-001`. Press Enter on an empty line to exit.
 
-## Results on the development set
+## What changed
 
-| Exact agreement with the reference | Original rules | Revised local router |
-|---|---:|---:|
-| Category | 13/24 | 21/24 |
-| Priority | 19/24 | 23/24 |
-| Both together | 12/24 | 21/24 |
+A request to **download** a guide used to trigger a high-priority infrastructure ticket because a rule matched **down** inside the word. The revised router checks whole phrases, looks for similar tickets using TF-IDF when rules miss, and assesses urgency separately.
 
-These are synthetic regression examples used in development. They do not measure real-world accuracy, time savings or an LLM. See [the three disagreements](docs/evaluation.md) before interpreting the results.
+On the same 24 synthetic development tickets, **21 matched both expected category and priority, up from 12**. [Inspect the three remaining mistakes](docs/evaluation.md). These cases were used during development. The numbers say nothing about production accuracy or language model performance.
 
-## How it works
+## Where to look
 
-```mermaid
-flowchart TD
-  A[React form or ingestion] --> B[FastAPI validation]
-  B --> C[Ticket and queued job]
-  C --> D[Python worker]
-  D --> E[Approved guide lookup]
-  E --> F{Provider available?}
-  F -->|Yes| G[LLM draft and schema checks]
-  F -->|No| H[Rules and nearest case]
-  G -->|Invalid or timeout| H
-  G --> I[Stored recommendation]
-  H --> I
-  I --> J[Technician review]
-  J --> K[Separate approval for directory actions]
-```
+| Path | Contents |
+|---|---|
+| [demo/](demo/) | Offline review screen, interactive Python CLI and [test cases](demo/cases.json) |
+| [backend/](backend/) | FastAPI, database migrations, [routing rules](backend/services/routing.py), worker and [tests](backend/tests/) |
+| [frontend/](frontend/) | React application for the full service |
+| [docs/](docs/README.md) | Setup, design, troubleshooting cases and recovery procedures |
+| [lessons/](lessons/README.md) | Six exercises tracing a ticket through the system |
+| [scripts/](scripts/) | Diagram generation and sample data utilities |
 
-- **Service operations.** [Queue](backend/services/job_queue.py) and [worker](backend/services/ticket_processor.py) separate intake from processing. Pending jobs survive restarts. See [recovery procedures](docs/ticket-worker-operations.md).
-- **Local inference.** [Routing](backend/services/routing.py) uses phrase boundaries, impact rules and a small TF-IDF nearest-neighbour classifier that can defer an uncertain case.
-- **Optional generative AI.** [Guide retrieval](backend/services/technician_guidance.py) supplies a versioned procedure to the [model adapter](backend/services/llm_service.py). The provider returns a structured draft. Parsing does not establish correctness.
-- **Human oversight.** A model cannot supply the directory action target. The application derives eligible proposals separately. Actual directory execution requires a separate authorized service and technician approval. The offline demo cannot execute actions.
+The full application can pass a troubleshooting guide to an optional language model for a structured draft. The offline demo never contacts a model, sends a message or changes an account. [Follow the processing flow](docs/architecture.md).
 
-## Run and verify
+## Reproduce the comparison
 
-See [Linux setup and optional local model](docs/setup.md). For the dependency-free local experiment:
+From the repository root, rebuild the replay and run its checks. The last command uses Node.js 20+.
 
 ```bash
 python3 demo/review.py
@@ -64,6 +57,6 @@ python3 -m unittest backend.tests.test_review_routing demo.test_replay
 node --test demo/review.test.cjs
 ```
 
-Node is required only for the last command. The worker and API use additional packages. Run the full backend checks with `python -m pytest backend/tests` after installation. The offline demo and the React application are separate interfaces sharing Python routing logic. The replay does not test live database persistence or send notifications.
+[Backend tests and frontend build](https://github.com/haiderr2004/AI-Ticketing-System/actions/workflows/ci.yml) · [Full lab setup](docs/setup.md)
 
-**Boundaries.** Lab software for fictional cases. Ticket reads and creation are not uniformly authenticated. Do not expose the application to the internet or use real employee data. The optional model, mail, Slack, embeddings and directory connectors require independent configuration. No live deployment or production performance is claimed.
+**Lab use only.** Use fictional tickets and keep the API isolated. Some ticket endpoints lack authentication. Review all suggestions before acting.
