@@ -24,6 +24,20 @@ Run `python3 demo/review.py` to rebuild the HTML. An exact match requires both c
 
 ## What to measure next
 
-Use a second author to label unseen examples before tuning. Separate similar paraphrases by incident family. Compare original rules, new rules alone, rules with case matching and the model on the same held-out set. Report class counts, critical misses, incorrect actions, fallback frequency, review edits and median end-to-end time. Never count an unavailable model response as model success.
+Use a second author to label unseen examples before tuning. Separate similar paraphrases by incident family. Repeat the three local comparisons on that held-out set and add a separately measured model run. Report class counts, critical misses, incorrect actions, fallback frequency, review edits and median end-to-end time. Never count an unavailable model response as model success.
 
 The current cases were visible during development and share language with examples. They are regression tests. A user correction is saved only in the demo session. It is never silently promoted into training data.
+
+## Isolating the contribution of similar cases
+
+Run `python3 demo/compare.py` from the repository root. The script reads the recorded baseline and checks that the ticket titles and bodies still match. It temporarily replaces only the nearest-case lookup with a function returning no match. It then restores that function and reruns the same requests. Both runs use the same priority logic and reference labels.
+
+| Local method | Category | Priority | Both |
+|---|---:|---:|---:|
+| Original predictions | 13 | 19 | 12 |
+| Revised rules alone | 16 | 23 | 16 |
+| Revised rules plus case matching | 21 | 23 | 21 |
+
+Case matching moved five medium-priority requests out of general support. Cases 4104, 4105, 4106, 4109 and 4112 went to networking, access requests, printing, infrastructure and hardware respectively. No priority changed. These findings apply only to the 24 development inputs.
+
+Case 4113 illustrates a design tradeoff. A direct software rule fires before similarity search runs. Adding more examples to the case library cannot fix this particular route while that rule wins. A useful next test would contrast “two teams reported mail failures” with “Microsoft Teams calls fail” and include unseen wording from a second reviewer.
