@@ -2,7 +2,7 @@
 
 A service desk tool that suggests who should handle a ticket, how urgent it is and what to check first. A technician can review the reasoning and correct the suggestion.
 
-[Download the offline demo](https://github.com/haiderr2004/AI-Ticketing-System/raw/refs/heads/main/demo/SupportOps.html) · [Read a sample investigation](docs/cases.md) · [See the test results](docs/evaluation.md) · [Set up the API](docs/setup.md)
+[Download the offline demo](https://github.com/haiderr2004/AI-Ticketing-System/raw/d2f37fa1cbdd15dd64f25d4b8983c2fc1544c50b/demo/SupportOps.html) · [Read a sample investigation](docs/cases.md) · [See the test results](docs/evaluation.md) · [Set up the API](docs/setup.md)
 
 ## One VPN issue or an office outage?
 
@@ -21,7 +21,7 @@ All three go to the Infrastructure Team. The impact changes how quickly someone 
 **In a terminal** · Enter a new fictional ticket and see the live decision. This path uses Python 3.11+ with no extra packages, model key or network access.
 
 ```bash
-git clone https://github.com/haiderr2004/AI-Ticketing-System.git
+git clone --branch feature/supportops-review https://github.com/haiderr2004/AI-Ticketing-System.git
 cd AI-Ticketing-System
 python3 demo/try_ticket.py
 ```
