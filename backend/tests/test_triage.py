@@ -226,3 +226,16 @@ def test_legacy_global_ticket_chat_route_is_not_exposed():
     )
 
     assert response.status_code == 404
+
+
+def test_model_gets_guide_and_cannot_downgrade_outage(monkeypatch):
+    def create(**kwargs):
+        assert "KB-NET-001" in kwargs["messages"][0]["content"]
+        reply = '{"category":"networking","priority":"low","summary":"VPN issue","draft_reply":"Checking","suggested_assignee":"Help Desk","confidence_score":0.7,"reasoning":"VPN"}'
+        return SimpleNamespace(choices=[SimpleNamespace(message=SimpleNamespace(content=reply))])
+
+    monkeypatch.setattr(llm_service, "llm_client",
+                        SimpleNamespace(chat=SimpleNamespace(completions=SimpleNamespace(create=create))))
+    result = llm_service.run_triage("VPN issue", "Everyone lost VPN connectivity", "")
+    assert result.priority.value == "critical"
+    assert "KB-NET-001" in result.reasoning
