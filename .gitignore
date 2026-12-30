@@ -36,3 +36,4 @@ dist/
 
 # Editor and repair snapshots
 *.backup-*
+/demo/private-model.html

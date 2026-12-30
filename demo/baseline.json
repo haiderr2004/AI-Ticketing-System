@@ -1,0 +1,146 @@
+[
+  [
+    "Download guide",
+    "How do I download the new starter guide?",
+    "infrastructure",
+    "high"
+  ],
+  [
+    "VPN setup",
+    "How do I connect to the VPN next week?",
+    "networking",
+    "high"
+  ],
+  [
+    "Office VPN outage",
+    "Everyone in the office lost VPN access.",
+    "networking",
+    "critical"
+  ],
+  [
+    "Remote sessions fail",
+    "The tunnel disconnects every minute on my home connection.",
+    "support",
+    "medium"
+  ],
+  [
+    "New phone",
+    "Authenticator prompts repeat since I changed phones.",
+    "support",
+    "medium"
+  ],
+  [
+    "Floor two queue",
+    "Paper is stuck in the tray on floor two.",
+    "support",
+    "medium"
+  ],
+  [
+    "Check this message",
+    "Suspicious link in an Outlook email asks for a password reset.",
+    "email_calendar",
+    "medium"
+  ],
+  [
+    "Service unavailable",
+    "Server down at the branch, all users affected.",
+    "infrastructure",
+    "critical"
+  ],
+  [
+    "Missing recovery point",
+    "Our scheduled snapshots failed overnight.",
+    "support",
+    "medium"
+  ],
+  [
+    "Strange behaviour",
+    "Something looks different today. Can someone call?",
+    "support",
+    "medium"
+  ],
+  [
+    "Quarterly meeting",
+    "Outlook calendar stopped working this morning.",
+    "email_calendar",
+    "high"
+  ],
+  [
+    "New desk",
+    "The dock loses both external displays at lunch.",
+    "hardware",
+    "medium"
+  ],
+  [
+    "Messages bouncing",
+    "Messages bouncing back from recipients across two teams.",
+    "software",
+    "medium"
+  ],
+  [
+    "Error on launch",
+    "Excel is crashing when I open the budget file.",
+    "software",
+    "medium"
+  ],
+  [
+    "Sign in blocked",
+    "Account locked and I cannot log in today.",
+    "access_request",
+    "high"
+  ],
+  [
+    "Remote session",
+    "I have a question about remote access for travel.",
+    "networking",
+    "low"
+  ],
+  [
+    "Connection trouble",
+    "I cannot resolve an internal DNS name.",
+    "networking",
+    "high"
+  ],
+  [
+    "Update schedule",
+    "I would like a new feature for reporting.",
+    "feature_request",
+    "low"
+  ],
+  [
+    "Printing issue",
+    "The printer has a paper jam at reception.",
+    "printing",
+    "medium"
+  ],
+  [
+    "No sign-in code",
+    "My security key no longer responds when tapped.",
+    "software",
+    "medium"
+  ],
+  [
+    "Shared service",
+    "The whole office has no internet connection.",
+    "networking",
+    "critical"
+  ],
+  [
+    "Team handbook",
+    "How do I find the approach described in our handbook?",
+    "software",
+    "low"
+  ],
+  [
+    "Branch issue",
+    "The finance portal is unreachable for our branch.",
+    "support",
+    "medium"
+  ],
+  [
+    "Unexpected prompts",
+    "My MFA asks for approval while I am asleep.",
+    "access_request",
+    "medium"
+  ]
+]

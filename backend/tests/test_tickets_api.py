@@ -372,3 +372,29 @@ def test_search_parameter_filters_correctly(client, db_session):
     data = response.json()
     assert data["total"] == 1
     assert data["items"][0]["title"] == "VPN is down"
+
+
+def test_review_worker_round_trip(client, db_session, monkeypatch):
+    """Check the real API, queue, processor and stored output without network calls."""
+    from backend.services import job_queue, ticket_processor, llm_service
+    monkeypatch.setattr(job_queue, "SessionLocal", TestingSessionLocal)
+    monkeypatch.setattr(ticket_processor, "SessionLocal", TestingSessionLocal)
+    monkeypatch.setattr(llm_service, "llm_client", None)
+    monkeypatch.setattr(ticket_processor, "add_ticket_embedding", lambda **kw: None)
+    monkeypatch.setattr(ticket_processor, "notify_slack_new_ticket", lambda ticket: None)
+    first = client.post("/tickets/", json={
+        "title": "Remote sessions fail",
+        "description": "The tunnel disconnects every minute on my home connection."
+    })
+    assert first.status_code == 201
+    ticket_id = first.json()["id"]
+    assert first.json()["triage_completed_at"] is None
+    assert job_queue.run_one_job()
+    db_session.expire_all()
+    saved = client.get(f"/tickets/{ticket_id}").json()
+    assert saved["category"] == "networking"
+    assert saved["priority"] == "medium"
+    assert saved["triage_completed_at"]
+    assert saved["ai_suggested_assignee"] == "Infrastructure Team"
+    assert db_session.query(TicketProcessingJob).one().status == "completed"
+    assert not job_queue.run_one_job()
